@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FIAP Threat Modeling AI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .upload-section {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 40px;
+            border: 3px dashed #ddd;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .upload-section:hover {
+            border-color: #667eea;
+            background-color: #f8f9ff;
+        }
+
+        .upload-section.dragover {
+            border-color: #667eea;
+            background-color: #f0f2ff;
+            transform: scale(1.02);
+        }
+
+        .image-preview {
+            max-width: 100%;
+            max-height: 300px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            display: none;
+        }
+
+        .history-section {
+            margin-top: 40px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .history-item {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .history-item:hover {
+            transform: translateY(-2px);
+        }
+
+        .batch-upload {
+            margin: 20px 0;
+            padding: 20px;
+            background: #e8f4fd;
+            border-radius: 8px;
+            border: 2px dashed #2196F3;
+        }
+
+        .security-score {
+            font-size: 3em;
+            font-weight: bold;
+            text-align: center;
+            margin: 20px 0;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .score-excellent {
+            color: #4CAF50;
+            background: #E8F5E8;
+        }
+
+        .score-good {
+            color: #8BC34A;
+            background: #F1F8E9;
+        }
+
+        .score-fair {
+            color: #FF9800;
+            background: #FFF3E0;
+        }
+
+        .score-poor {
+            color: #F44336;
+            background: #FFEBEE;
+        }
+
+        .upload-icon {
+            font-size: 4em;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .upload-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .upload-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .analysis-section {
+            display: none;
+            margin-top: 40px;
+        }
+
+        .step {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            background: #f9f9f9;
+        }
+
+        .step h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        .step-content {
+            display: none;
+        }
+
+        .step-content.active {
+            display: block;
+        }
+
+        .btn {
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+            transition: background 0.3s;
+        }
+
+        .btn:hover {
+            background: #5a6fd8;
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .btn-success {
+            background: #27ae60;
+        }
+
+        .btn-success:hover {
+            background: #229954;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .results {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border-left-color: #dc3545;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border-left-color: #28a745;
+        }
+
+        .component-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .component-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .threat-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .threat-table th,
+        .threat-table td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+
+        .threat-table th {
+            background-color: #667eea;
+            color: white;
+            font-weight: bold;
+        }
+
+        .threat-table tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+
+        .threat-table tr:hover {
+            background-color: #e8f4f8;
+        }
+
+        .risk-critical {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        .risk-high {
+            background-color: #f39c12;
+            color: white;
+        }
+
+        .risk-medium {
+            background-color: #f1c40f;
+            color: black;
+        }
+
+        .risk-low {
+            background-color: #27ae60;
+            color: white;
+        }
+
+        .alert {
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 8px;
+            border-left: 4px solid;
+        }
+
+        .alert-info {
+            background-color: #d1ecf1;
+            border-color: #17a2b8;
+            color: #0c5460;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background-color: #f0f0f0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛡️ FIAP Threat Modeling AI</h1>
+            <p>Análise Automática de Ameaças com Metodologia STRIDE</p>
+        </div>
+
+        <div class="main-content">
+            <div class="upload-section" id="uploadSection">
+                <div class="upload-icon">📊</div>
+                <h2>Faça upload do diagrama de arquitetura</h2>
+                <p>Arraste e solte uma ou múltiplas imagens ou clique para selecionar</p>
+                <input type="file" id="fileInput" class="file-input" accept="image/*" multiple>
+                <button class="upload-btn" onclick="document.getElementById('fileInput').click()">
+                    Selecionar Arquivo(s)
+                </button>
+                <p style="margin-top: 15px; color: #666;">
+                    Formatos suportados: PNG, JPG, JPEG, GIF, BMP
+                </p>
+
+                <!-- Preview da imagem -->
+                <img id="imagePreview" class="image-preview" alt="Preview da imagem">
+
+                <!-- Upload em lote -->
+                <div class="batch-upload" id="batchUpload" style="display: none;">
+                    <h3>📁 Upload em Lote</h3>
+                    <p>Arquivos selecionados: <span id="fileCount">0</span></p>
+                    <button class="btn btn-success" onclick="processBatch()">Processar Todos</button>
+                </div>
+            </div>
+
+            <!-- Histórico de análises -->
+            <div class="history-section" id="historySection">
+                <h3>📚 Histórico de Análises</h3>
+                <div id="historyList">
+                    <!-- Histórico será carregado aqui -->
+                </div>
+            </div>
+
+            <div class="analysis-section" id="analysisSection">
+                <h2>Análise de Arquitetura e Ameaças</h2>
+
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+
+                <div class="step" id="step1">
+                    <h3>1. Análise da Arquitetura</h3>
+                    <div class="step-content active">
+                        <p>Analisando componentes da arquitetura...</p>
+                        <div class="loading" id="loading1">
+                            <div class="spinner"></div>
+                            <p>Processando imagem com Claude AI...</p>
+                        </div>
+                        <div class="results" id="results1" style="display: none;"></div>
+                    </div>
+                </div>
+
+                <div class="step" id="step2">
+                    <h3>2. Análise de Ameaças STRIDE</h3>
+                    <div class="step-content">
+                        <p>Identificando ameaças usando metodologia STRIDE...</p>
+                        <div class="loading" id="loading2">
+                            <div class="spinner"></div>
+                            <p>Analisando ameaças...</p>
+                        </div>
+                        <div class="results" id="results2" style="display: none;"></div>
+                    </div>
+                </div>
+
+                <div class="step" id="step3">
+                    <h3>3. Vulnerabilidades e Contramedidas</h3>
+                    <div class="step-content">
+                        <p>Buscando vulnerabilidades e contramedidas...</p>
+                        <div class="loading" id="loading3">
+                            <div class="spinner"></div>
+                            <p>Gerando contramedidas...</p>
+                        </div>
+                        <div class="results" id="results3" style="display: none;"></div>
+                    </div>
+                </div>
+
+                <div class="step" id="step4">
+                    <h3>4. Relatório Final</h3>
+                    <div class="step-content">
+                        <p>Gerando relatório completo...</p>
+                        <div class="loading" id="loading4">
+                            <div class="spinner"></div>
+                            <p>Criando relatório...</p>
+                        </div>
+                        <div class="results" id="results4" style="display: none;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        let analysisData = null;
+        let threatsData = null;
+        let vulnerabilitiesData = null;
+        let selectedFiles = [];
+        let analysisHistory = JSON.parse(localStorage.getItem('analysisHistory') || '[]');
+
+        // Upload de arquivo
+        document.getElementById('fileInput').addEventListener('change', handleFileSelect);
+
+        // Drag and drop
+        const uploadSection = document.getElementById('uploadSection');
+        uploadSection.addEventListener('dragover', handleDragOver);
+        uploadSection.addEventListener('dragleave', handleDragLeave);
+        uploadSection.addEventListener('drop', handleDrop);
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            uploadSection.classList.add('dragover');
+        }
+
+        function handleDragLeave(e) {
+            e.preventDefault();
+            uploadSection.classList.remove('dragover');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            uploadSection.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        }
+
+        function handleFileSelect(e) {
+            const file = e.target.files[0];
+            if (file) {
+                handleFile(file);
+            }
+        }
+
+        function handleFile(file) {
+            if (!file.type.startsWith('image/')) {
+                alert('Por favor, selecione um arquivo de imagem válido.');
+                return;
+            }
+
+            // Preview da imagem
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const preview = document.getElementById('imagePreview');
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+
+            // Adiciona à lista de arquivos selecionados
+            selectedFiles.push(file);
+            updateFileCount();
+            showBatchUpload();
+
+            // Processa imediatamente se for apenas um arquivo
+            if (selectedFiles.length === 1) {
+                processSingleFile(file);
+            }
+        }
+
+        function handleMultipleFiles(files) {
+            selectedFiles = Array.from(files);
+            updateFileCount();
+            showBatchUpload();
+
+            // Preview da primeira imagem
+            if (selectedFiles.length > 0) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const preview = document.getElementById('imagePreview');
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(selectedFiles[0]);
+            }
+        }
+
+        function processSingleFile(file) {
+            const formData = new FormData();
+            formData.append('file', file);
+
+            fetch('/upload', {
+                method: 'POST',
+                body: formData
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('uploadSection').style.display = 'none';
+                        document.getElementById('analysisSection').style.display = 'block';
+                        // Usar s3_key se disponível, senão usar filepath
+                        const analysisPath = data.s3_key || data.filepath;
+                        startAnalysis(analysisPath);
+                    } else {
+                        alert('Erro no upload: ' + data.error);
+                    }
+                })
+                .catch(error => {
+                    console.error('Erro:', error);
+                    alert('Erro no upload do arquivo.');
+                });
+        }
+
+        function processBatch() {
+            if (selectedFiles.length === 0) {
+                alert('Nenhum arquivo selecionado.');
+                return;
+            }
+
+            document.getElementById('uploadSection').style.display = 'none';
+            document.getElementById('analysisSection').style.display = 'block';
+
+            // Processa o primeiro arquivo
+            processSingleFile(selectedFiles[0]);
+        }
+
+        function updateFileCount() {
+            document.getElementById('fileCount').textContent = selectedFiles.length;
+        }
+
+        function showBatchUpload() {
+            if (selectedFiles.length > 1) {
+                document.getElementById('batchUpload').style.display = 'block';
+            } else {
+                document.getElementById('batchUpload').style.display = 'none';
+            }
+        }
+
+        function startAnalysis(imagePath) {
+            updateProgress(25);
+            analyzeArchitecture(imagePath);
+        }
+
+        function analyzeArchitecture(imagePath) {
+            showLoading(1);
+
+            // Verificar se temos s3_key (método novo) ou image_path (método antigo)
+            const requestData = imagePath.startsWith('images/') ?
+                { s3_key: imagePath } :
+                { image_path: imagePath };
+
+            fetch('/analyze', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(requestData)
+            })
+                .then(response => response.json())
+                .then(data => {
+                    hideLoading(1);
+                    if (data.success) {
+                        analysisData = data.analysis;
+                        showResults(1, 'Análise de arquitetura concluída!', data.analysis);
+                        updateProgress(50);
+                        setTimeout(() => analyzeThreats(), 1000);
+                    } else {
+                        showError(1, data.error);
+                    }
+                })
+                .catch(error => {
+                    hideLoading(1);
+                    showError(1, 'Erro na análise da arquitetura: ' + error.message);
+                });
+        }
+
+        function analyzeThreats() {
+            showStep(2);
+            showLoading(2);
+
+            fetch('/threats', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ architecture_data: analysisData })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    hideLoading(2);
+                    if (data.success) {
+                        threatsData = data.threats;
+                        showResults(2, 'Análise de ameaças concluída!', data.threats);
+                        updateProgress(75);
+                        setTimeout(() => generateCountermeasures(), 1000);
+                    } else {
+                        showError(2, data.error);
+                    }
+                })
+                .catch(error => {
+                    hideLoading(2);
+                    showError(2, 'Erro na análise de ameaças: ' + error.message);
+                });
+        }
+
+        function generateCountermeasures() {
+            showStep(3);
+            showLoading(3);
+
+            // Simula geração de contramedidas
+            setTimeout(() => {
+                hideLoading(3);
+                vulnerabilitiesData = { countermeasures: 'Contramedidas geradas com sucesso!' };
+                showResults(3, 'Contramedidas geradas!', vulnerabilitiesData);
+                updateProgress(90);
+                setTimeout(() => generateReport(), 1000);
+            }, 2000);
+        }
+
+        function generateReport() {
+            showStep(4);
+            showLoading(4);
+
+            fetch('/report', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    analysis_data: analysisData,
+                    threats_data: threatsData,
+                    vulnerabilities_data: vulnerabilitiesData,
+                    format: 'html'
+                })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    hideLoading(4);
+                    if (data.success) {
+                        showResults(4, 'Relatório gerado com sucesso!', {
+                            download_url: data.download_url,
+                            report_path: data.report_path
+                        });
+                        updateProgress(100);
+                    } else {
+                        showError(4, data.error);
+                    }
+                })
+                .catch(error => {
+                    hideLoading(4);
+                    showError(4, 'Erro na geração do relatório: ' + error.message);
+                });
+        }
+
+        function showStep(stepNumber) {
+            document.querySelector(`#step${stepNumber} .step-content`).classList.add('active');
+        }
+
+        function showLoading(stepNumber) {
+            document.getElementById(`loading${stepNumber}`).style.display = 'block';
+        }
+
+        function hideLoading(stepNumber) {
+            document.getElementById(`loading${stepNumber}`).style.display = 'none';
+        }
+
+        function showResults(stepNumber, message, data) {
+            const resultsDiv = document.getElementById(`results${stepNumber}`);
+            resultsDiv.innerHTML = `<h4>${message}</h4>`;
+
+            if (data) {
+                if (data.components) {
+                    resultsDiv.innerHTML += '<h5>Componentes Identificados:</h5>';
+                    resultsDiv.innerHTML += '<div class="component-grid">';
+                    data.components.forEach(component => {
+                        resultsDiv.innerHTML += `
+                            <div class="component-card">
+                                <h6>${component.name || 'Componente'}</h6>
+                                <p><strong>Tipo:</strong> ${component.type || 'N/A'}</p>
+                                <p><strong>Descrição:</strong> ${component.description || 'N/A'}</p>
+                            </div>
+                        `;
+                    });
+                    resultsDiv.innerHTML += '</div>';
+                }
+
+                if (data.threats && data.threats.length > 0) {
+                    let threatsTable = '<h5>Ameaças Identificadas:</h5>';
+                    threatsTable += '<table class="threat-table"><thead><tr><th>Categoria</th><th>Componente</th><th>Ameaça</th><th>Risco</th></tr></thead><tbody>';
+
+                    data.threats.forEach(threat => {
+                        threatsTable += `
+                            <tr>
+                                <td>${threat.category || 'N/A'}</td>
+                                <td>${threat.component || 'N/A'}</td>
+                                <td>${threat.title || 'N/A'}</td>
+                                <td class="risk-${(threat.risk_level || 'low').toLowerCase()}">${threat.risk_level || 'Low'}</td>
+                            </tr>
+                        `;
+                    });
+
+                    threatsTable += '</tbody></table>';
+                    resultsDiv.innerHTML += threatsTable;
+
+                    // Calcula e exibe o score de segurança
+                    calculateSecurityScore(data.threats);
+                } else {
+                    resultsDiv.innerHTML += '<div class="alert alert-info"><p>✅ Nenhuma ameaça crítica identificada na análise STRIDE.</p></div>';
+                }
+
+                if (data.download_url) {
+                    resultsDiv.innerHTML += `<br><a href="${data.download_url}" class="btn btn-success" target="_blank">📥 Baixar Relatório</a>`;
+                }
+            }
+
+            resultsDiv.style.display = 'block';
+        }
+
+        function calculateSecurityScore(threats) {
+            if (!threats || threats.length === 0) {
+                updateSecurityScore(100, 'excellent');
+                return;
+            }
+
+            let score = 100;
+            let criticalCount = 0;
+            let highCount = 0;
+            let mediumCount = 0;
+            let lowCount = 0;
+
+            threats.forEach(threat => {
+                const riskLevel = (threat.risk_level || 'low').toLowerCase();
+                switch (riskLevel) {
+                    case 'critical':
+                        score -= 25;
+                        criticalCount++;
+                        break;
+                    case 'high':
+                        score -= 15;
+                        highCount++;
+                        break;
+                    case 'medium':
+                        score -= 8;
+                        mediumCount++;
+                        break;
+                    case 'low':
+                        score -= 3;
+                        lowCount++;
+                        break;
+                }
+            });
+
+            score = Math.max(0, score);
+
+            let scoreClass = 'score-poor';
+            if (score >= 90) scoreClass = 'score-excellent';
+            else if (score >= 75) scoreClass = 'score-good';
+            else if (score >= 50) scoreClass = 'score-fair';
+
+            updateSecurityScore(score, scoreClass);
+        }
+
+        function updateSecurityScore(score, scoreClass) {
+            const scoreElement = document.getElementById('securityScore');
+            if (scoreElement) {
+                scoreElement.innerHTML = `
+                    <div class="${scoreClass}">${score}</div>
+                    <div>Score de Segurança</div>
+                `;
+            }
+        }
+
+        function saveToHistory(analysisData, threatsData, vulnerabilitiesData) {
+            const historyItem = {
+                id: Date.now(),
+                timestamp: new Date().toISOString(),
+                components: analysisData?.components?.length || 0,
+                threats: threatsData?.threats?.length || 0,
+                vulnerabilities: vulnerabilitiesData?.vulnerabilities?.length || 0,
+                score: calculateSecurityScore(threatsData?.threats || [])
+            };
+
+            analysisHistory.unshift(historyItem);
+            if (analysisHistory.length > 10) {
+                analysisHistory = analysisHistory.slice(0, 10);
+            }
+
+            localStorage.setItem('analysisHistory', JSON.stringify(analysisHistory));
+            updateHistoryDisplay();
+        }
+
+        function updateHistoryDisplay() {
+            const historyList = document.getElementById('historyList');
+            if (!historyList) return;
+
+            if (analysisHistory.length === 0) {
+                historyList.innerHTML = '<p>Nenhuma análise realizada ainda.</p>';
+                return;
+            }
+
+            historyList.innerHTML = analysisHistory.map(item => `
+                <div class="history-item" onclick="loadHistoryItem(${item.id})">
+                    <h4>Análise ${new Date(item.timestamp).toLocaleString()}</h4>
+                    <p>Componentes: ${item.components} | Ameaças: ${item.threats} | Vulnerabilidades: ${item.vulnerabilities}</p>
+                    <div class="security-score" style="font-size: 1em; margin: 5px 0;">
+                        <span class="score-${item.score >= 90 ? 'excellent' : item.score >= 75 ? 'good' : item.score >= 50 ? 'fair' : 'poor'}">${item.score}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function loadHistoryItem(id) {
+            const item = analysisHistory.find(h => h.id === id);
+            if (item) {
+                alert(`Carregando análise de ${new Date(item.timestamp).toLocaleString()}`);
+                // Aqui você pode implementar a lógica para carregar a análise específica
+            }
+        }
+
+        // Carrega histórico ao inicializar
+        document.addEventListener('DOMContentLoaded', function () {
+            updateHistoryDisplay();
+        });
+
+        function showError(stepNumber, message) {
+            const resultsDiv = document.getElementById(`results${stepNumber}`);
+            resultsDiv.innerHTML = `<div class="error">❌ ${message}</div>`;
+            resultsDiv.style.display = 'block';
+        }
+
+        function updateProgress(percentage) {
+            document.getElementById('progressFill').style.width = percentage + '%';
+        }
+    </script>
+</body>
+
+</html>

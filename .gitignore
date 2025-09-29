@@ -1,0 +1,406 @@
+# 🛡️ FIAP Threat Modeling AI - .gitignore
+
+# ===========================================
+# PYTHON
+# ===========================================
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller
+#  Usually these files are written by a python script from a template
+#  before PyInstaller builds the exe, so as to inject date/other infos into it.
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+
+# Translations
+*.mo
+*.pot
+
+# Django stuff:
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+
+# Flask stuff:
+instance/
+.webassets-cache
+
+# Scrapy stuff:
+.scrapy
+
+# Sphinx documentation
+docs/_build/
+
+# PyBuilder
+target/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# IPython
+profile_default/
+ipython_config.py
+
+# pyenv
+.python-version
+
+# pipenv
+#   According to pypa/pipenv#598, it is recommended to include Pipfile.lock in version control.
+#   However, in case of collaboration, if having platform-specific dependencies or dependencies
+#   having no cross-platform support, pipenv may install dependencies that don't work, or not
+#   install all needed dependencies.
+#Pipfile.lock
+
+# PEP 582; used by e.g. github.com/David-OConnor/pyflow
+__pypackages__/
+
+# Celery stuff
+celerybeat-schedule
+celerybeat.pid
+
+# SageMath parsed files
+*.sage.py
+
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+venv_training/
+
+# Spyder project settings
+.spyderproject
+.spyproject
+
+# Rope project settings
+.ropeproject
+
+# mkdocs documentation
+/site
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Pyre type checker
+.pyre/
+
+# ===========================================
+# PROJETO ESPECÍFICO
+# ===========================================
+
+# Arquivos de configuração com chaves sensíveis
+.env
+.env.local
+.env.production
+.env.staging
+config_local.py
+
+# Chaves de API
+api_keys.txt
+secrets.json
+credentials.json
+
+# Arquivos de upload
+uploads/
+uploads/*
+!uploads/.gitkeep
+
+# Relatórios gerados
+reports/
+reports/*
+!reports/.gitkeep
+
+# Diagramas corrigidos
+corrected_diagrams/
+corrected_diagrams/*
+!corrected_diagrams/.gitkeep
+
+# Dataset de treinamento
+dataset/
+dataset/*
+!dataset/.gitkeep
+
+# Modelos treinados
+models/
+models/*
+!models/.gitkeep
+
+# Logs do sistema
+logs/
+*.log
+*.log.*
+
+# Cache do sistema
+cache/
+.cache/
+cache_data/
+
+# Arquivos temporários
+temp/
+tmp/
+*.tmp
+*.temp
+
+# Arquivos de backup
+*.bak
+*.backup
+*.old
+
+# Arquivos de teste
+test_results/
+test_output/
+test_images/
+
+# ===========================================
+# DOCKER E LOCALSTACK
+# ===========================================
+
+# Docker
+.dockerignore
+docker-compose.override.yml
+
+# LocalStack
+localstack_data/
+.localstack/
+localstack_logs/
+
+# Volumes do Docker
+postgres_data/
+redis_data/
+localstack_data/
+
+# ===========================================
+# IDES E EDITORES
+# ===========================================
+
+# VSCode
+.vscode/
+*.code-workspace
+
+# PyCharm
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# Vim
+*.swp
+*.swo
+*~
+
+# Emacs
+*~
+\#*\#
+/.emacs.desktop
+/.emacs.desktop.lock
+*.elc
+auto-save-list
+tramp
+.\#*
+
+# ===========================================
+# SISTEMA OPERACIONAL
+# ===========================================
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.stackdump
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+*.lnk
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
+
+# Linux
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+
+# ===========================================
+# ARQUIVOS ESPECÍFICOS DO PROJETO
+# ===========================================
+
+# Imagens de exemplo (manter apenas algumas)
+diagramas/examples/
+diagramas/temp/
+diagramas/*.jpg
+diagramas/*.png
+diagramas/*.gif
+!diagramas/sample_*.jpg
+!diagramas/sample_*.png
+
+# Arquivos de configuração específicos
+config_local.py
+settings_local.py
+local_config.py
+
+# Arquivos de dados sensíveis
+user_data/
+sensitive_data/
+private_data/
+
+# Arquivos de sessão
+sessions/
+*.session
+
+# Arquivos de lock
+*.lock
+.lock
+
+# Arquivos de estado
+state/
+*.state
+
+# Arquivos de monitoramento
+monitoring/
+metrics/
+*.metrics
+
+# ===========================================
+# DOCUMENTAÇÃO TEMPORÁRIA
+# ===========================================
+
+# Documentação em construção
+docs/draft/
+docs/temp/
+*.draft.md
+*.temp.md
+
+# Arquivos de apresentação temporários
+presentation_temp/
+slides_temp/
+*.temp.pptx
+*.temp.pdf
+
+# ===========================================
+# BACKUP E VERSIONAMENTO
+# ===========================================
+
+# Arquivos de backup do Git
+*.orig
+*.rej
+
+# Arquivos de merge
+*.merge
+
+# Arquivos de stash
+*.stash
+
+# ===========================================
+# NOTAS E LEMBRETES
+# ===========================================
+
+# Arquivos de notas pessoais
+notes/
+*.notes
+*.todo
+*.reminder
+
+# Arquivos de debug
+debug/
+*.debug
+debug_*
+
+# ===========================================
+# FIM DO .GITIGNORE
+# ===========================================
+
+# Manter arquivos importantes
+!.gitkeep
+!README.md
+!COMO_USAR.md
+!apresentacao.md
+!requirements.txt
+!config.py
+!main.py
+!app.py
+!src/
+!templates/
+!static/
+!scripts/
+!docker-compose*.yml
+!Dockerfile*
+!env.example
+!env.localstack

@@ -1,0 +1,39 @@
+services:
+  localstack:
+    image: localstack/localstack:latest
+    container_name: threat-modeling-localstack
+    ports:
+      - "4566:4566"
+    environment:
+      - SERVICES=s3,dynamodb,sqs,lambda,apigateway,cloudwatch,iam
+      - DEBUG=1
+      - PERSISTENCE=0
+      - DOCKER_HOST=unix:///var/run/docker.sock
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock"
+    networks:
+      - threat-modeling-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: threat-modeling-redis
+    ports:
+      - "6379:6379"
+    networks:
+      - threat-modeling-network
+
+  postgres:
+    image: postgres:15
+    container_name: threat-modeling-postgres
+    ports:
+      - "55432:5432"
+    environment:
+      - POSTGRES_DB=threat_modeling
+      - POSTGRES_USER=threat_user
+      - POSTGRES_PASSWORD=threat_pass
+    networks:
+      - threat-modeling-network
+
+networks:
+  threat-modeling-network:
+    driver: bridge

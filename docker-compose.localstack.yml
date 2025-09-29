@@ -1,0 +1,164 @@
+
+services:
+  # LocalStack - Simula todos os serviços AWS
+  localstack:
+    image: localstack/localstack:latest
+    container_name: threat-modeling-localstack
+    ports:
+      - "4566:4566" # Gateway
+      - "4510-4559:4510-4559" # Serviços AWS
+    environment:
+      - SERVICES=s3,lambda,apigateway,cloudwatch,iam,sqs,dynamodb,sns,sts,cloudformation
+      - DEBUG=1
+      - PERSISTENCE=1
+      - DATA_DIR=/tmp/localstack/data
+      - DOCKER_HOST=unix:///var/run/docker.sock
+      - HOST_TMP_FOLDER=/tmp/localstack
+      - LAMBDA_EXECUTOR=docker
+      - LAMBDA_REMOVE_CONTAINERS=true
+      - LAMBDA_DOCKER_NETWORK=threat-modeling-network
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock"
+      - "localstack_data:/tmp/localstack"
+    networks:
+      - threat-modeling-network
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:4566/_localstack/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # Redis para cache adicional
+  redis:
+    image: redis:7-alpine
+    container_name: threat-modeling-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - threat-modeling-network
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  # PostgreSQL para dados persistentes
+  postgres:
+    image: postgres:15
+    container_name: threat-modeling-postgres
+    ports:
+      - "55432:5432"
+    environment:
+      POSTGRES_DB: threat_modeling
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-threat_modeling_2024}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./sql/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - threat-modeling-network
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U admin -d threat_modeling" ]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  # Aplicação principal
+  threat-modeling-ai:
+    build:
+      context: .
+      dockerfile: Dockerfile.localstack
+    container_name: threat-modeling-app
+    ports:
+      - "5000:5000"
+    environment:
+      CLAUDE_API_KEY: ${CLAUDE_API_KEY}
+      AWS_ENDPOINT_URL: http://localstack:4566
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      AWS_DEFAULT_REGION: us-east-1
+      S3_BUCKET: threat-modeling-images
+      REDIS_URL: redis://redis:6379
+      DATABASE_URL: postgresql://admin:${DB_PASSWORD:-threat_modeling_2024}@postgres:55432/threat_modeling
+      FLASK_ENV: development
+      FLASK_DEBUG: 1
+    volumes:
+      - ./src:/app/src
+      - ./uploads:/app/uploads
+      - ./reports:/app/reports
+      - ./corrected_diagrams:/app/corrected_diagrams
+    depends_on:
+      localstack:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    networks:
+      - threat-modeling-network
+    restart: unless-stopped
+
+  # Worker para processamento assíncrono
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.localstack
+    container_name: threat-modeling-worker
+    environment:
+      CLAUDE_API_KEY: ${CLAUDE_API_KEY}
+      AWS_ENDPOINT_URL: http://localstack:4566
+      AWS_ACCESS_KEY_ID: test
+      AWS_SECRET_ACCESS_KEY: test
+      AWS_DEFAULT_REGION: us-east-1
+      REDIS_URL: redis://redis:6379
+      DATABASE_URL: postgresql://admin:${DB_PASSWORD:-threat_modeling_2024}@postgres:55432/threat_modeling
+      WORKER_MODE: true
+    volumes:
+      - ./src:/app/src
+      - ./uploads:/app/uploads
+      - ./reports:/app/reports
+      - ./corrected_diagrams:/app/corrected_diagrams
+    depends_on:
+      localstack:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    networks:
+      - threat-modeling-network
+    restart: unless-stopped
+    command: python src/worker.py
+
+  # Nginx para load balancing (opcional)
+  nginx:
+    image: nginx:alpine
+    container_name: threat-modeling-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+      - ./nginx/ssl:/etc/nginx/ssl
+    depends_on:
+      - threat-modeling-ai
+    networks:
+      - threat-modeling-network
+
+volumes:
+  localstack_data:
+    driver: local
+  redis_data:
+    driver: local
+  postgres_data:
+    driver: local
+
+networks:
+  threat-modeling-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16

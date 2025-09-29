@@ -1,0 +1,146 @@
+{
+  "analysis": {
+    "architecture_type": "Microservices architecture with API Gateway pattern",
+    "components": [
+      {
+        "connections": [
+          "API Management"
+        ],
+        "description": "Authentication service",
+        "name": "Microsoft Entra",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "type": "Client"
+      },
+      {
+        "connections": [
+          "Logic Apps",
+          "Developer portal"
+        ],
+        "description": "Manages API interfaces and authentication",
+        "name": "API Management",
+        "position": {
+          "x": 1,
+          "y": 1
+        },
+        "type": "API Gateway"
+      },
+      {
+        "connections": [
+          "Azure services",
+          "SaaS services",
+          "Web services"
+        ],
+        "description": "Workflow and orchestration service",
+        "name": "Logic Apps",
+        "position": {
+          "x": 2,
+          "y": 1
+        },
+        "type": "Orchestration"
+      },
+      {
+        "connections": [],
+        "description": "Cloud-based backend services",
+        "name": "Azure services",
+        "position": {
+          "x": 3,
+          "y": 0
+        },
+        "type": "Backend"
+      },
+      {
+        "connections": [],
+        "description": "Software as a Service backend",
+        "name": "SaaS services",
+        "position": {
+          "x": 3,
+          "y": 1
+        },
+        "type": "Backend"
+      },
+      {
+        "connections": [],
+        "description": "REST and SOAP web services",
+        "name": "Web services",
+        "position": {
+          "x": 3,
+          "y": 2
+        },
+        "type": "Backend"
+      },
+      {
+        "connections": [],
+        "description": "Interface for developers to access API documentation",
+        "name": "Developer portal",
+        "position": {
+          "x": 1,
+          "y": 2
+        },
+        "type": "Developer Tool"
+      },
+      {
+        "connections": [],
+        "description": "Container for related resources",
+        "name": "Resource group",
+        "position": {
+          "x": 0,
+          "y": 2
+        },
+        "type": "Resource Group"
+      }
+    ],
+    "data_flows": [
+      {
+        "data_type": "API requests",
+        "from": "Client",
+        "protocol": "HTTP",
+        "to": "API Management"
+      },
+      {
+        "data_type": "API requests",
+        "from": "API Management",
+        "protocol": "Not specified",
+        "to": "Logic Apps"
+      },
+      {
+        "data_type": "Service requests",
+        "from": "Logic Apps",
+        "protocol": "Not specified",
+        "to": "Azure services"
+      },
+      {
+        "data_type": "Service requests",
+        "from": "Logic Apps",
+        "protocol": "Not specified",
+        "to": "SaaS services"
+      },
+      {
+        "data_type": "Service requests",
+        "from": "Logic Apps",
+        "protocol": "REST/SOAP",
+        "to": "Web services"
+      },
+      {
+        "data_type": "API documentation",
+        "from": "API Management",
+        "protocol": "Not specified",
+        "to": "Developer portal"
+      }
+    ],
+    "entry_points": [
+      "API Management"
+    ],
+    "functionality_analysis": {
+      "system_description": "Sistema de APIs e integra\u00e7\u00e3o que atua como intermedi\u00e1rio entre diferentes servi\u00e7os e aplica\u00e7\u00f5es. Gerencia autentica\u00e7\u00e3o, roteamento de requisi\u00e7\u00f5es e orquestra\u00e7\u00e3o de servi\u00e7os, permitindo comunica\u00e7\u00e3o padronizada entre sistemas heterog\u00eaneos."
+    },
+    "image_path": "uploads/20250915_110410_imagens-001.png"
+  },
+  "corrected_diagram": {
+    "corrected_diagram_path": "corrected_diagrams/corrected_diagram_20250915_140301.html",
+    "download_url": "/download/corrected_diagram_20250915_140301.html"
+  },
+  "success": true
+}

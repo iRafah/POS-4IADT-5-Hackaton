@@ -1,0 +1,50 @@
+FROM python:3.11-slim
+
+# Instalar dependências do sistema
+RUN apt-get update && apt-get install -y \
+    curl \
+    wget \
+    git \
+    build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+# Instalar AWS CLI
+RUN pip install awscli boto3
+
+# Definir diretório de trabalho
+WORKDIR /app
+
+# Copiar requirements
+COPY requirements.txt .
+
+# Instalar dependências Python
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Instalar dependências adicionais para LocalStack
+RUN pip install --no-cache-dir \
+    boto3 \
+    botocore \
+    redis \
+    psycopg2-binary \
+    celery \
+    flower \
+    prometheus-client
+
+# Copiar código da aplicação
+COPY . .
+
+# Criar diretórios necessários
+RUN mkdir -p uploads reports corrected_diagrams logs
+
+# Definir permissões
+RUN chmod +x scripts/*.sh
+
+# Expor porta
+EXPOSE 5000
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+    CMD curl -f http://localhost:5000/health || exit 1
+
+# Comando padrão
+CMD ["python", "main.py", "--mode", "web"]
